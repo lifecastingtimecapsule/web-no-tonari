@@ -2,6 +2,7 @@
 // 変更履歴: 2026-11-15 公開ホームの読み順とサービス境界への導線を回帰検査へ追加。
 import { describe, expect, it } from 'vitest';
 import homeSource from '../src/components/HomePage.astro?raw';
+import faqSource from '../src/data/faq.ts?raw';
 import positioningSource from '../src/components/SecurityPositioning.astro?raw';
 import boundariesSource from '../src/components/SecurityBoundaries.astro?raw';
 import specificationSource from '../src/pages/service-specification.astro?raw';
@@ -32,8 +33,9 @@ describe('SITEVEILの公開ホーム', () => {
     for (const sectionId of ['positioning', 'service-modes', 'reporting']) {
       expect(publicCopy).toContain(`id="${sectionId}"`);
     }
-    expect(homeSource).toContain('複製環境だけ');
-    expect(homeSource).toContain('更新する場合');
+    const homeFaqCopy = `${homeSource}\n${faqSource}`;
+    expect(homeFaqCopy).toContain('複製環境だけ');
+    expect(homeFaqCopy).toContain('更新する場合');
   });
 
   it('links_visible_boundaries_to_their_full_documents', () => {

@@ -1,4 +1,5 @@
 ---
+// 変更履歴 2026-12-02 Article構造化データ（image/publisher/citation）・article OGP・無料チェック導線と関連記事リンクを追加。
 // 変更履歴 2026-11-20　記事の読後に料金の該当ページへ直接進めるよう統一。
 // 変更履歴: 2026-11-11 エスケープされた本文だけを表示する記事ページを追加。
 // 変更履歴: 2026-11-11 公開日を明記し、記録済みの参照元を資料名・掲載日のリンクで表示。
@@ -10,10 +11,33 @@ import '../../styles/columns.css';
 export function getStaticPaths(){return columns.map(article=>({params:{slug:article.slug},props:{article}}));}
 const {article}=Astro.props;
 const home=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
-const url=new URL(`${home}columns/${article.slug}/`,Astro.site??'https://site-veil.com').href;
-const schema={'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.summary,datePublished:article.publishedAt,dateModified:article.updatedAt,inLanguage:'ja',mainEntityOfPage:url,author:{'@type':'Organization',name:'SITEVEIL',url:new URL(home,Astro.site??'https://site-veil.com').href}};
+const rootUrl=new URL(home,Astro.site??'https://site-veil.com').href;
+const url=new URL(`columns/${article.slug}/`,rootUrl).href;
+const ogImage=new URL('images/og/siteveil-ogp.png',rootUrl).href;
+const relatedColumns=columns.filter(other=>other.slug!==article.slug).slice(0,3);
+const articleSchema: Record<string, unknown>={
+  '@type':'Article',
+  headline:article.title,
+  description:article.summary,
+  image:ogImage,
+  datePublished:article.publishedAt,
+  dateModified:article.updatedAt,
+  inLanguage:'ja',
+  mainEntityOfPage:url,
+  author:{'@id':`${rootUrl}#organization`},
+  publisher:{'@id':`${rootUrl}#organization`},
+  ...(article.sources.length>0?{citation:article.sources.map(source=>source.url)}:{}),
+};
 ---
-<SiteLayout title={`${article.title}｜SITEVEIL`} description={article.summary} breadcrumbs={[{name:'ホーム',path:home},{name:'コラム',path:`${home}columns/`},{name:article.title,path:`${home}columns/${article.slug}/`}]}>
+<SiteLayout
+  title={`${article.title}｜SITEVEIL`}
+  description={article.summary}
+  ogType="article"
+  publishedAt={article.publishedAt}
+  updatedAt={article.updatedAt}
+  breadcrumbs={[{name:'ホーム',path:home},{name:'コラム',path:`${home}columns/`},{name:article.title,path:`${home}columns/${article.slug}/`}]}
+  extraSchemas={[articleSchema]}
+>
 <div class="shell column-page"><nav class="page-breadcrumb" aria-label="パンくず"><a href={home}>ホーム</a><span aria-hidden="true">/</span><a href={`${home}columns/`}>コラム</a><span aria-hidden="true">/</span><span aria-current="page">{article.title}</span></nav>
 <article class="column-content"><header><div class="column-meta"><span>{categories[article.category]}</span><time datetime={article.publishedAt}>公開日：{columnDate(article.publishedAt)}</time></div><h1>{article.title}</h1><p class="column-summary">{article.summary}</p></header>
 <div class="column-body">{parseBody(article.body).map(block=>{
@@ -22,6 +46,14 @@ const schema={'@context':'https://schema.org','@type':'Article',headline:article
   const reference=columnReference(block.text,article.sources);
   return reference?<p class="column-reference"><a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.label}</a></p>:<p>{block.text}</p>;
 })}</div>
-<footer class="column-end"><a href={`${home}pricing/`}>検査・保守の料金を見る</a><a href={`${home}columns/`}>コラム一覧へ</a></footer></article></div>
-<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\u003c')}/>
+<aside class="column-cta" aria-label="無料安全チェックの案内">
+  <h2>まずは公開情報から無料で確認できます</h2>
+  <p>サイトURLの暗号化・保護設定・WordPressの状態や、メールアドレスの既知の漏えい履歴を登録不要で照会できます。</p>
+  <p class="column-cta__links"><a href={`${home}security/#site`}>無料のサイト安全チェック</a><a href={`${home}security/#email`}>無料のメール漏えいチェック</a></p>
+</aside>
+{relatedColumns.length>0&&<section class="column-related" aria-labelledby="related-columns-title">
+  <h2 id="related-columns-title">あわせて読みたいコラム</h2>
+  <ul>{relatedColumns.map(other=><li><a href={`${home}columns/${other.slug}/`}>{other.title}</a><time datetime={other.publishedAt}>{columnDate(other.publishedAt)}</time></li>)}</ul>
+</section>}
+<footer class="column-end"><a href={`${home}pricing/`}>検査・保守の料金を見る</a><a href={`${home}services/security/`}>ご相談から報告までの流れ</a><a href={`${home}columns/`}>コラム一覧へ</a></footer></article></div>
 </SiteLayout>

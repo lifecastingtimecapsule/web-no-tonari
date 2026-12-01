@@ -1,10 +1,9 @@
+# 変更履歴: 2026-12-02 site-veil.com との重複インデックスを防ぐため、自動push配信を停止し手動実行専用化。
 # 変更履歴: 2026-11-08 mainへの更新をGitHub Pagesへ静的公開するワークフローを追加。
 # 変更履歴: 2026-11-08 SEO確認を廃止し、安全チェックWorkerのURLをリポジトリ変数からビルドへ渡すよう変更。
 name: Deploy static site to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +35,7 @@ jobs:
         run: npm run build
         env:
           PUBLIC_SAFETY_CHECK_API: ${{ vars.PUBLIC_SAFETY_CHECK_API }}
+          NOINDEX_MIRROR: '1'
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

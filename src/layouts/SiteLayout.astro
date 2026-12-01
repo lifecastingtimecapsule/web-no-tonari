@@ -14,24 +14,87 @@ import '../styles/minimal.css';
 import '../styles/reader-guide.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+// 変更履歴: 2026-12-02 SEO/AIO強化（GA4外部モジュール化・Organization拡充・Article OGP・llms.txt案内・ミラーnoindex対応）。
 // 変更履歴: 2026-11-23 公開FAQと公開料金を構造化データへ渡せるようにし、OGP画像をPNGへ切り替えた。
-interface Props { title: string; description: string; homePage?: boolean; noindex?: boolean; breadcrumbs?: {name:string;path:string}[]; faq?: {question:string;answer:string}[]; services?: {name:string;description:string;price:number}[]; }
-const { title, description, homePage = false, noindex = false, breadcrumbs = [], faq = [], services = [] } = Astro.props;
+interface ServiceSchemaInput {
+  name: string;
+  description: string;
+  price: number;
+  url?: string;
+  isFrom?: boolean;
+  monthly?: boolean;
+}
+interface Props {
+  title: string;
+  description: string;
+  homePage?: boolean;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  publishedAt?: string;
+  updatedAt?: string;
+  breadcrumbs?: {name:string;path:string}[];
+  faq?: {question:string;answer:string}[];
+  services?: ServiceSchemaInput[];
+  extraSchemas?: Record<string, unknown>[];
+}
+const { title, description, homePage = false, noindex = false, ogType = 'website', publishedAt, updatedAt, breadcrumbs = [], faq = [], services = [], extraSchemas = [] } = Astro.props;
 const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
-const canonical = new URL(noindex && homePage ? home : Astro.url.pathname, Astro.site ?? 'https://site-veil.com').toString();
-const organizationRoot = new URL(home, Astro.site ?? 'https://site-veil.com').href;
+const isMirrorBuild = import.meta.env.NOINDEX_MIRROR === '1';
+const effectiveNoindex = noindex || isMirrorBuild;
+const relativePath = Astro.url.pathname.startsWith(home) ? Astro.url.pathname.slice(home.length) : Astro.url.pathname.replace(/^\//, '');
+const canonicalRoot = isMirrorBuild ? 'https://site-veil.com/' : new URL(home, Astro.site ?? 'https://site-veil.com').href;
+const canonical = new URL(noindex && homePage ? '' : relativePath, canonicalRoot).toString();
+const organizationRoot = canonicalRoot;
 // 変更履歴: 2026-11-23 SNSがSVGを表示できないため、1200x630のPNGを共有画像に使う。
-const ogImage = new URL(`${home}images/og/siteveil-ogp.png`, organizationRoot).href;
+const ogImage = new URL('images/og/siteveil-ogp.png', organizationRoot).href;
 const schemaNodes: Record<string, unknown>[] = [
-  {'@type':'Organization','@id':`${organizationRoot}#organization`,name:'SITEVEIL',legalName:'株式会社ライフキャスティングジャパン',url:organizationRoot,logo:new URL(`${home}brand/siteveil-horizontal-black.svg`,organizationRoot).href,address:{'@type':'PostalAddress',addressRegion:'愛知県',addressLocality:'大府市',addressCountry:'JP'}},
+  {
+    '@type': 'Organization',
+    '@id': `${organizationRoot}#organization`,
+    name: 'SITEVEIL',
+    legalName: '株式会社ライフキャスティングジャパン',
+    description: '中小企業・小さな会社向けのセキュリティ診断・検査・保守・漏えいチェックサービス。',
+    identifier: {'@type': 'PropertyValue', propertyID: '法人番号', value: '3180001172553'},
+    url: organizationRoot,
+    logo: new URL('brand/siteveil-horizontal-black.svg', organizationRoot).href,
+    areaServed: {'@type': 'Country', name: 'JP'},
+    address: {'@type': 'PostalAddress', addressRegion: '愛知県', addressLocality: '大府市', addressCountry: 'JP'},
+    contactPoint: {'@type': 'ContactPoint', contactType: 'customer service', url: `${organizationRoot}#contact`, availableLanguage: 'ja'},
+  },
   {'@type':'WebSite','@id':`${organizationRoot}#website`,url:organizationRoot,name:'SITEVEIL',inLanguage:'ja',publisher:{'@id':`${organizationRoot}#organization`}},
   {'@type':'WebPage',url:canonical,name:title,description,inLanguage:'ja',isPartOf:{'@id':`${organizationRoot}#website`}},
   // 役割: 画面に表示するパンくずと同じ階層だけを検索エンジンへ伝える。
-  ...(breadcrumbs.length>1?[{'@type':'BreadcrumbList',itemListElement:breadcrumbs.map((breadcrumb,index)=>({'@type':'ListItem',position:index+1,name:breadcrumb.name,item:new URL(breadcrumb.path,organizationRoot).href}))}]:[])
+  ...(breadcrumbs.length>1?[{'@type':'BreadcrumbList',itemListElement:breadcrumbs.map((breadcrumb,index)=>({'@type':'ListItem',position:index+1,name:breadcrumb.name,item:new URL(breadcrumb.path.startsWith(home)?breadcrumb.path.slice(home.length):breadcrumb.path.replace(/^\//,''),organizationRoot).href}))}]:[])
 ];
 // 変更履歴: 2026-11-23 画面に表示しているFAQと料金だけをFAQPage・Serviceとして追加（画面に無い情報は出さない）。
 if(faq.length>0)schemaNodes.push({'@type':'FAQPage','@id':`${canonical}#faq`,mainEntity:faq.map(item=>({'@type':'Question',name:item.question,acceptedAnswer:{'@type':'Answer',text:item.answer}}))});
-if(services.length>0)schemaNodes.push(...services.map(service=>({'@type':'Service',name:service.name,description:service.description,serviceType:service.name,provider:{'@id':`${organizationRoot}#organization`},areaServed:{'@type':'Country',name:'JP'},offers:{'@type':'Offer',price:String(service.price),priceCurrency:'JPY',availability:'https://schema.org/InStock',url:canonical}})));
+if(services.length>0)schemaNodes.push(...services.map(service=>{
+  const offerUrl = service.url ? new URL(service.url.startsWith(home) ? service.url.slice(home.length) : service.url.replace(/^\//, ''), organizationRoot).href : canonical;
+  const priceSpecification: Record<string, unknown> = {
+    '@type': service.monthly ? 'UnitPriceSpecification' : 'PriceSpecification',
+    ...(service.isFrom ? {minPrice: String(service.price)} : {price: String(service.price)}),
+    priceCurrency: 'JPY',
+    valueAddedTaxIncluded: true,
+    ...(service.monthly ? {unitCode: 'MON'} : {}),
+  };
+  return {
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    serviceType: service.name,
+    provider: {'@id': `${organizationRoot}#organization`},
+    areaServed: {'@type': 'Country', name: 'JP'},
+    offers: {
+      '@type': 'Offer',
+      price: String(service.price),
+      priceCurrency: 'JPY',
+      priceSpecification,
+      availability: 'https://schema.org/InStock',
+      url: offerUrl,
+    },
+  };
+}));
+if(extraSchemas.length>0)schemaNodes.push(...extraSchemas);
 const organizationSchema = {'@context':'https://schema.org','@graph':schemaNodes};
 ---
 <!doctype html>
@@ -42,12 +105,16 @@ const organizationSchema = {'@context':'https://schema.org','@graph':schemaNodes
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#FFFFFF" />
-    {noindex && <meta name="robots" content="noindex" />}
+    {effectiveNoindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/plain" title="LLMs summary" href={`${home}llms.txt`} />
+    <link rel="alternate" type="text/plain" title="LLMs full content" href={`${home}llms-full.txt`} />
     <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    {ogType === 'article' && publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {ogType === 'article' && updatedAt && <meta property="article:modified_time" content={updatedAt} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="SITEVEIL" />
     <meta property="og:locale" content="ja_JP" />
@@ -60,18 +127,13 @@ const organizationSchema = {'@context':'https://schema.org','@graph':schemaNodes
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(organizationSchema).replace(/</g,'\u003c')} />}
+    {!effectiveNoindex && <script type="application/ld+json" set:html={JSON.stringify(organizationSchema).replace(/</g,'\u003c')} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-    <!-- 変更履歴: 2026-11-23 利用状況の計測のためGA4を追加（測定ID: G-3E5ETKLEXV）。解析は非必須のため低優先で読み込む。 -->
+    <!-- 変更履歴: 2026-12-02 CSP厳格維持のためGA4初期化を外部モジュール化（測定ID: G-3E5ETKLEXV）。 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3E5ETKLEXV" fetchpriority="low"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3E5ETKLEXV');
-    </script>
+    <script>import '../scripts/analytics';</script>
   </head>
   <body class:list={[homePage ? 'page-home' : 'page-inner']}>
     <a class="skip-link" href="#main">本文へ移動</a>

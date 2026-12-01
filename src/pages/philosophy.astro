@@ -5,7 +5,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/services.css';
 const home=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 ---
-<SiteLayout title="企業理念｜SITEVEIL" description="大切な仕事を、安心して続けられるように。SITEVEILは、根拠のある検査と分かる言葉で、小さな会社のセキュリティを支えます。">
+<SiteLayout title="企業理念｜SITEVEIL" description="大切な仕事を、安心して続けられるように。SITEVEILは、根拠のある検査と分かる言葉で、小さな会社のセキュリティを支えます。" breadcrumbs={[{name:'ホーム',path:home},{name:'企業理念',path:`${home}philosophy/`}]}>
 <div class="philosophy shell"><nav class="philosophy__breadcrumb" aria-label="パンくず"><a href={home}>ホーム</a><span>/</span><span aria-current="page">企業理念</span></nav><h1>企業理念</h1><section class="philosophy__mission"><h2>守りたいのは、<br/>その先にある仕事。</h2><p>一つのサイト、一通のメールの向こうに、お客様との約束がある。長く積み重ねた信頼があり、今日も続いている仕事がある。私たちが守るために向き合うのは、技術だけではありません。</p><p>セキュリティは、大きな会社だけに必要なものではない。それでも、難しい言葉や見えない費用が壁になって、相談することさえ後回しになる。その距離を、少しでも縮めたいと考えています。</p><p>不安を大きくするのではなく、何が分かり、何がまだ分からないのかを明らかにする。問題が見つかれば、その根拠と、次に取り組む順番を伝える。調べて終わりにせず、判断できる形でお渡しする。</p><p>「任せているから大丈夫」の一言に頼らず、確かめた事実を積み重ねる。できないことまで約束せず、許可された範囲を守り、預かった情報を必要以上に残さない。</p><p>大切な仕事を、明日も続けられるように。<br/><strong>そのための備えを、一緒に整える。SITEVEILは、セキュリティに専念します。</strong></p></section></div>
 </SiteLayout>
 <style>

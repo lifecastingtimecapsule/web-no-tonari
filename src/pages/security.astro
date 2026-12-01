@@ -6,8 +6,23 @@ import SiteCheckTool from '../components/SiteCheckTool.astro';
 import EmailCheckTool from '../components/EmailCheckTool.astro';
 import '../styles/catalog.css';
 const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const rootUrl = new URL(home, Astro.site ?? 'https://site-veil.com').href;
+const freeToolSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'SITEVEIL 無料のサイト・メール安全チェック',
+    url: new URL('security/', rootUrl).href,
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'All',
+    inLanguage: 'ja',
+    isAccessibleForFree: true,
+    description: 'サイトURLから通信の暗号化・ブラウザ保護設定・公開ファイル・WordPressの状態・ドメイン漏えい履歴を無料確認。メールアドレスの既知漏えい記録も登録不要で照会できます。',
+    offers: {'@type': 'Offer', price: '0', priceCurrency: 'JPY'},
+    provider: {'@id': `${rootUrl}#organization`},
+  },
+];
 ---
-<SiteLayout title="無料のサイト・メール安全チェック｜SITEVEIL" description="サイトURLから、通信の暗号化・ブラウザの保護設定・公開ファイル・WordPressの状態・ドメインの漏えい履歴を無料で確認。メールアドレスは既知の漏えい記録を照会できます。登録不要。">
+<SiteLayout title="無料のサイト・メール安全チェック｜SITEVEIL" description="サイトURLから、通信の暗号化・ブラウザの保護設定・公開ファイル・WordPressの状態・ドメインの漏えい履歴を無料で確認。メールアドレスは既知の漏えい記録を照会できます。登録不要。" breadcrumbs={[{name:'ホーム',path:home},{name:'無料チェック',path:`${home}security/`}]} extraSchemas={freeToolSchema}>
   <div class="shell catalog-page free-tools">
     <nav class="page-breadcrumb" aria-label="パンくず"><a href={home}>ホーム</a><span aria-hidden="true">/</span><span aria-current="page">無料チェック</span></nav>
     <header class="catalog-heading">

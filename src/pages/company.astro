@@ -13,7 +13,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/services.css';
 const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 ---
-<SiteLayout title="会社概要｜SITEVEIL" description="SITEVEILの運営会社、株式会社ライフキャスティングジャパンの会社概要。愛知県大府市を拠点とするセキュリティサービスのご案内。">
+<SiteLayout title="会社概要｜SITEVEIL" description="SITEVEILの運営会社、株式会社ライフキャスティングジャパンの会社概要。愛知県大府市を拠点とするセキュリティサービスのご案内。" breadcrumbs={[{name:'ホーム',path:home},{name:'会社概要',path:`${home}company/`}]}>
 <div class="company shell">
       <nav aria-label="パンくず"><a href={home}>ホーム</a><span aria-hidden="true">/</span><span aria-current="page">会社概要</span></nav>
       <h1>会社概要</h1>

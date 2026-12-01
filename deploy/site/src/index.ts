@@ -13,7 +13,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     // 2026-11-11: Preserve paths and queries while using the canonical apex.
-    if (url.hostname === 'www.site-veil.com') {
+    // 変更履歴: 2026-12-02 workers.dev の重複インデックスを防ぐため、本番ドメインへ301転送。
+    if (url.hostname === 'www.site-veil.com' || url.hostname.endsWith('.workers.dev')) {
       url.hostname = 'site-veil.com';
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);

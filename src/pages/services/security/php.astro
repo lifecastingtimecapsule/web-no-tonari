@@ -8,8 +8,8 @@ import '../../../styles/service-learning.css';
 import '../../../styles/service-operations.css';
 const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 ---
-<SiteLayout title="古いPHPで、何が起きる？｜SITEVEIL" description="古いPHPによる情報漏えい・改ざん・業務停止のリスクと、公式サポートが終わったバージョンを解説します。">
-  <div class="shell service-learning php-article"><nav class="page-breadcrumb" aria-label="パンくず"><a href={home}>ホーム</a><span aria-hidden="true">/</span><a href={`${home}services/security/`}>保守・セキュリティ</a><span aria-hidden="true">/</span><span aria-current="page">古いPHPのリスク</span></nav><h1>古いPHPで、<br />何が起きる？</h1><PhpMaintenanceColumn /><p class="php-article__back"><a href={`${home}services/security/`}>サイト管理・安全確認の内容と料金</a></p></div>
+<SiteLayout title="古いPHPで、何が起きる？｜SITEVEIL" description="古いPHPによる情報漏えい・改ざん・業務停止のリスクと、公式サポートが終わったバージョンを解説します。" breadcrumbs={[{name:'ホーム',path:home},{name:'サービス',path:`${home}services/`},{name:'セキュリティ検査・保守',path:`${home}services/security/`},{name:'古いPHPのリスク',path:`${home}services/security/php/`}]}>
+  <div class="shell service-learning php-article"><nav class="page-breadcrumb" aria-label="パンくず"><a href={home}>ホーム</a><span aria-hidden="true">/</span><a href={`${home}services/`}>サービス</a><span aria-hidden="true">/</span><a href={`${home}services/security/`}>セキュリティ検査・保守</a><span aria-hidden="true">/</span><span aria-current="page">古いPHPのリスク</span></nav><h1>古いPHPで、<br />何が起きる？</h1><PhpMaintenanceColumn /><p class="php-article__back"><a href={`${home}services/security/`}>サイト管理・安全確認の内容と料金</a></p></div>
 </SiteLayout>
 <style>
   .php-article > h1 { max-width: 720px; margin: 40px auto; font-size: clamp(32px,5vw,52px); line-height: 1.4; letter-spacing: -.025em; }

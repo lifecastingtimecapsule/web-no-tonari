@@ -26,7 +26,7 @@
       <div class="check-browser-bar"><span></span><span></span><span></span><p>サイト確認のイメージ</p></div>
       <div class="check-browser-content">
 
-        <h2>いまのウェブを、<br />先に確かめる。</h2>
+        <p class="check-browser-headline">いまのウェブを、<br />先に確かめる。</p>
         <div class="check-preview-url"><span data-check-preview-url>yourbusiness.com</span><i data-check-preview-state>入力待ち</i></div>
         <div class="check-browser-choice"><span>通信の暗号化</span><i></i></div>
         <div class="check-browser-choice"><span>ブラウザ向けの保護設定</span><i></i></div>
@@ -68,7 +68,7 @@
   .check-browser-bar p { margin: 0 auto; padding-right: 30px; color: #8d8d94; font-size: 9px; }
   .check-browser-content { padding: 33px 38px 35px; background: #fff; }
   .check-browser-kicker { margin: 0 0 11px; color: var(--signal); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-  .check-browser-content h2 { margin: 0 0 23px; font-size: clamp(1.35rem, 2.1vw, 2.05rem); font-weight: 900; line-height: 1.18; letter-spacing: -.05em; }
+  .check-browser-headline { margin: 0 0 23px; font-size: clamp(1.35rem, 2.1vw, 2.05rem); font-weight: 900; line-height: 1.18; letter-spacing: -.05em; }
   .check-preview-url { display: flex; min-height: 37px; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 0 11px; border-radius: 8px; background: #1b1b1f; color: white; font-size: 10px; }
   .check-preview-url span { max-width: 67%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .check-preview-url i { color: #f3a5ae; font-size: 8px; font-style: normal; font-weight: 700; }
@@ -84,9 +84,9 @@
   .check-health-card { position: absolute; z-index: 3; top: 0; right: -3%; display: inline-flex; min-height: 43px; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #dddde2; border-radius: 12px; background: white; box-shadow: 0 10px 28px rgb(20 20 22 / 10%); font-size: 11px; font-weight: 700; transform: rotate(2deg); }
   .check-health-dot { width: 9px; height: 9px; border-radius: 50%; background: #19b969; }
 
-@media(max-width:1100px) and (min-width:801px){.safety-entry{gap:32px}.check-visual{height:400px}.check-browser-content{padding:26px}.check-browser-content h2{font-size:24px}.check-health-card{font-size:10px;right:0}}
-@media(max-width:800px){.safety-entry{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:110px;padding-bottom:64px}.check-visual{width:min(520px,100%);height:410px;justify-self:center}.check-browser-content{padding:28px}.check-browser-content h2{font-size:26px}.check-health-card{right:0}}
-@media(max-width:480px){.check-visual{height:330px}.check-browser-card{width:84%;top:16px}.check-browser-content{padding:22px}.check-browser-content h2{font-size:22px;margin-bottom:18px}.check-browser-choice{min-height:30px;font-size:9px;padding-inline:4px}.check-mobile-card{min-width:116px;width:37%;padding:16px 12px;bottom:4px;border-radius:20px}.check-mobile-card strong{font-size:17px}.check-mobile-card>p{font-size:7px;margin-bottom:12px}.check-mobile-card ul{font-size:8px;margin-top:10px}.check-health-card{min-height:34px;font-size:8px;padding-inline:10px}}
+@media(max-width:1100px) and (min-width:801px){.safety-entry{gap:32px}.check-visual{height:400px}.check-browser-content{padding:26px}.check-browser-headline{font-size:24px}.check-health-card{font-size:10px;right:0}}
+@media(max-width:800px){.safety-entry{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:110px;padding-bottom:64px}.check-visual{width:min(520px,100%);height:410px;justify-self:center}.check-browser-content{padding:28px}.check-browser-headline{font-size:26px}.check-health-card{right:0}}
+@media(max-width:480px){.check-visual{height:330px}.check-browser-card{width:84%;top:16px}.check-browser-content{padding:22px}.check-browser-headline{font-size:22px;margin-bottom:18px}.check-browser-choice{min-height:30px;font-size:9px;padding-inline:4px}.check-mobile-card{min-width:116px;width:37%;padding:16px 12px;bottom:4px;border-radius:20px}.check-mobile-card strong{font-size:17px}.check-mobile-card>p{font-size:7px;margin-bottom:12px}.check-mobile-card ul{font-size:8px;margin-top:10px}.check-health-card{min-height:34px;font-size:8px;padding-inline:10px}}
 @media(max-width:1100px) and (min-width:801px){.restore-title{font-size:4.9vw}.restore-lead{font-size:15px}}
 @media(max-width:800px){.restore-title{font-size:clamp(2.4rem,7.1vw,4rem)}.restore-lead{font-size:16px}}
 @media(max-width:480px){.restore-title{margin-bottom:21px;font-size:clamp(1.95rem,9.1vw,2.85rem);line-height:1.18}.restore-lead{margin-bottom:24px;font-size:14px;line-height:1.85}.restore-consult{min-height:57px;padding-left:16px}.restore-consult-prompt{font-size:16px}.restore-consult-action{min-height:42px;gap:8px;padding:0 14px;font-size:11px}.restore-consult-action svg{width:15px}.restore-note,.restore-check-status{margin-left:2px;font-size:12px}}
